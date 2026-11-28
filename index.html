@@ -42,7 +42,6 @@
       overflow: hidden;
     }
 
-    /* Focus rings — terracotta */
     :focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
@@ -73,17 +72,6 @@
     .btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: var(--white2);
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-    .btn-primary:hover:not(:disabled) {
-      background: #9a3823;
-      border-color: #9a3823;
-      color: var(--white2);
     }
 
     /* Top Header & Stage Ribbon */
@@ -126,7 +114,7 @@
       gap: 0.5rem;
     }
 
-    /* Meridian Chips for Stage Quick-Jump */
+    /* Meridian Chips */
     .stage-ribbon {
       display: flex;
       gap: 0.45rem;
@@ -176,7 +164,7 @@
       background: var(--white2) !important;
     }
 
-    /* Main Split Workspace: Wide Mind Map + Detail Reader */
+    /* Main Split Workspace */
     .workspace {
       flex: 1;
       display: flex;
@@ -197,14 +185,73 @@
     .mindmap-track {
       display: inline-flex;
       align-items: flex-start;
-      gap: 2.75rem;
+      gap: 3rem;
       min-height: 100%;
       padding-right: 7rem;
     }
 
-    /* Stage Column (Meridian Card) */
+    /* Stage Column (Single Card or Vertical Branch Stack) */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    /* Arrow connecting one stage column to the next */
+    .stage-column::after {
+      content: "→";
+      position: absolute;
+      right: -2.15rem;
+      top: 2rem;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      opacity: 0.75;
+    }
+
+    .stage-column:last-child::after {
+      display: none;
+    }
+
+    /* Branch stack styling for Stage 5 (Quant / Qual / Mixed stacked vertically) */
+    .branch-stack {
+      padding-left: 1.15rem;
+      border-left: 2px solid var(--rule);
+    }
+
+    .branch-banner {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--white2);
+      border: 1px dashed var(--accent);
+      border-radius: 999px;
+      padding: 0.28rem 0.85rem;
+      align-self: flex-start;
+    }
+
+    .branch-stack .stage-block {
+      position: relative;
+    }
+
+    .branch-stack .stage-block::before {
+      content: "";
+      position: absolute;
+      left: -1.15rem;
+      top: 2.2rem;
+      width: 1.15rem;
+      height: 2px;
+      background: var(--rule);
+    }
+
+    /* Individual Stage Card */
     .stage-block {
-      width: 332px;
+      width: 334px;
       flex-shrink: 0;
       background: var(--white2);
       border: 1px solid var(--rule);
@@ -215,30 +262,14 @@
       transition: transform 0.25s ease-out, box-shadow 0.25s ease-out, border-color 0.25s ease-out, opacity 0.25s ease-out;
     }
 
-    .stage-block::after {
-      content: "→";
-      position: absolute;
-      right: -2.05rem;
-      top: 1.85rem;
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.35rem;
-      font-weight: 600;
-      color: var(--ink-soft);
-      opacity: 0.65;
-    }
-
-    .stage-block:last-child::after {
-      display: none;
-    }
-
     .stage-block.active-block {
       border: 1.5px solid var(--accent);
       box-shadow: var(--shadow-paper-lg);
-      transform: translateY(-3px);
+      transform: translateY(-2px);
     }
 
     .stage-block.dimmed {
-      opacity: 0.55;
+      opacity: 0.52;
     }
 
     .block-header {
@@ -270,10 +301,10 @@
     }
 
     .block-header p {
-      font-size: 0.8rem;
+      font-size: 0.81rem;
       color: var(--ink-soft);
-      margin-top: 0.3rem;
-      line-height: 1.45;
+      margin-top: 0.35rem;
+      line-height: 1.48;
     }
 
     /* Sub-nodes inside each Block */
@@ -387,7 +418,6 @@
       color: var(--ink);
     }
 
-    /* Meridian callout quote style */
     .detail-lead {
       font-family: 'Fraunces', Georgia, serif;
       font-style: italic;
@@ -593,7 +623,7 @@
 
 <div class="walkthrough-bar">
   <button class="btn-prev" id="btnPrev">← Previous</button>
-  <div class="progress-readout" id="progressReadout">Step 1 of 22</div>
+  <div class="progress-readout" id="progressReadout">Step 1 of 24</div>
   <button class="btn-next" id="btnNext">Next Step →</button>
 </div>
 
@@ -601,9 +631,10 @@
 const RESEARCH_STAGES = [
   {
     id: "stage-1",
+    columnId: "col-1",
     stepLabel: "Stage 1",
     title: "Foundations & Topic Selection",
-    color: "#B8442A", /* Meridian Terracotta Accent */
+    color: "#B8442A",
     subtitle: "From initial spark to a focused research question and SMART objectives.",
     nodes: [
       {
@@ -674,10 +705,11 @@ const RESEARCH_STAGES = [
   },
   {
     id: "stage-2",
+    columnId: "col-2",
     stepLabel: "Stage 2",
     title: "Critical Literature Review & Theory",
-    color: "#3A4A5C", /* Meridian Ink-Soft */
-    subtitle: "Mapping existing knowledge, spotting the gap, and building a conceptual framework.",
+    color: "#3A4A5C",
+    subtitle: "Mapping existing knowledge and spotting the research gap.",
     nodes: [
       {
         id: "2-1",
@@ -696,7 +728,7 @@ const RESEARCH_STAGES = [
             <li><strong>1. Broad Overview:</strong> Introduce the overarching domain and key debates.</li>
             <li><strong>2. Thematic Synthesis:</strong> Organise by themes rather than chronological summaries; compare and contrast key authors.</li>
             <li><strong>3. Three Core Source Types:</strong> Integrate <em>Contextual</em> (industry background), <em>Conceptual</em> (supporting theories and models), and <em>Empirical</em> (data-backed findings) literature.</li>
-            <li><strong>4. Narrow to the Gap:</strong> Pinpoint what is missing and transition smoothly into your conceptual framework.</li>
+            <li><strong>4. Narrow to the Gap:</strong> Pinpoint what is missing and transition smoothly into your research design.</li>
           </ul>
         `
       },
@@ -716,34 +748,15 @@ const RESEARCH_STAGES = [
             <li><strong>Step 6 — Rewrite RQ (Version 2):</strong> Align your research question directly to fit that gap.</li>
           </ul>
         `
-      },
-      {
-        id: "2-3",
-        title: "Theory & Conceptual Framework",
-        summary: "Mapping IVs, DVs, mediators, and moderators into a testable or guiding model.",
-        lead: "Theory provides a well-substantiated explanation of how the business world works; your conceptual framework maps the exact variables you will investigate.",
-        html: `
-          <h3>What Does a Theory Look Like?</h3>
-          <ul>
-            <li>A theory explains, predicts, and helps influence outcomes based on evidence and reasoning—for example, Davis's (1989) <strong>Technology Acceptance Model (TAM)</strong> linking <em>Perceived Usefulness</em> and <em>Perceived Ease of Use</em> to <em>Attitude</em>, <em>Behavioral Intention</em>, and <em>Actual System Use</em>.</li>
-          </ul>
-          <h3>Building Your Conceptual Framework</h3>
-          <ul>
-            <li><strong>Independent Variable (IV):</strong> The presumed cause or predictor you measure or manipulate.</li>
-            <li><strong>Dependent Variable (DV):</strong> The primary outcome you are trying to explain or predict.</li>
-            <li><strong>Mediator:</strong> Explains <em>how</em> or <em>why</em> an IV affects a DV (the mechanism in between).</li>
-            <li><strong>Moderator:</strong> Affects the <em>strength</em> or <em>direction</em> of the relationship between IV and DV (e.g., gender, experience).</li>
-          </ul>
-          <div class="callout-tip"><strong>Diagram + Commentary:</strong> Always pair your visual box-and-arrow framework with narrative commentary explaining each link via existing literature.</div>
-        `
       }
     ]
   },
   {
     id: "stage-3",
+    columnId: "col-3",
     stepLabel: "Stage 3",
     title: "Research Philosophy & Approach",
-    color: "#4A6B3F", /* Meridian Sage Success */
+    color: "#4A6B3F",
     subtitle: "Peeling Saunders' Research Onion: worldview assumptions and reasoning logic.",
     nodes: [
       {
@@ -792,65 +805,90 @@ const RESEARCH_STAGES = [
   },
   {
     id: "stage-4",
+    columnId: "col-4",
     stepLabel: "Stage 4",
-    title: "Research Design & Sampling",
-    color: "#C68A2E", /* Meridian Ochre Warning */
-    subtitle: "Architectural blueprint: strategies, choices, time horizons, and sampling.",
+    title: "Research Design",
+    color: "#C68A2E",
+    subtitle: "Research design is the process of putting together these five different elements of a proposed research so that they are cohesive and synchronised.",
     nodes: [
       {
         id: "4-1",
-        title: "Research Design Blueprint (What, Why, How)",
-        summary: "Purpose types, methodological choices, and time horizons.",
-        lead: "Research design is the architect's blueprint turning your research question into an executable project within real-world constraints.",
+        title: "Research Topic",
+        summary: "Defining the focused domain and real-world or theoretical problem.",
+        lead: "Research design is the process of putting together these four different elements of a proposed research so that they are cohesive and synchronised.",
         html: `
-          <h3>Purpose of Research (Why)</h3>
+          <h3>Element 1: Research Topic</h3>
           <ul>
-            <li><strong>Exploratory:</strong> Clarifying an unfamiliar problem or phenomenon.</li>
-            <li><strong>Descriptive:</strong> Accurately profiling people, events, or situations.</li>
-            <li><strong>Explanatory:</strong> Establishing causal relationships between variables.</li>
-            <li><strong>Prescriptive:</strong> Recommending actionable interventions.</li>
-          </ul>
-          <h3>Choices & Time Horizons (Saunders' Onion)</h3>
-          <ul>
-            <li><strong>Methodological Choice:</strong> <em>Mono-method</em> (single data technique), <em>Multi-method</em> (multiple techniques within either quant or qual), or <em>Mixed methods</em> (combining both).</li>
-            <li><strong>Time Horizon:</strong> <em>Cross-sectional</em> (a "snapshot" at one point in time) vs. <em>Longitudinal</em> (tracking change and development over time).</li>
+            <li><strong>Anchored Scope:</strong> Clearly defines the phenomenon, organisational context, and boundaries established after your initial scoping and literature review.</li>
+            <li><strong>Synchronisation Check:</strong> Your topic must remain narrow enough to investigate deeply within your timeline while directly addressing an authentic gap in existing scholarship.</li>
           </ul>
         `
       },
       {
         id: "4-2",
-        title: "Probability vs. Non-Probability Sampling",
-        summary: "Selecting a representative or purposive subset from your target population.",
-        lead: "Because surveying an entire population is rarely feasible under time and budget limits, your sampling strategy determines who provides your evidence.",
+        title: "Research Question",
+        summary: "The central question and SMART objectives guiding every design choice.",
+        lead: "Research design is the process of putting together these four different elements of a proposed research so that they are cohesive and synchronised.",
         html: `
-          <h3>Probability (Representative) Sampling</h3>
-          <p>Every member of the population has a known, non-zero chance of selection—enabling statistical generalisation:</p>
+          <h3>Element 2: Research Question</h3>
           <ul>
-            <li><strong>Simple Random:</strong> Random selection from a complete sampling frame.</li>
-            <li><strong>Systematic:</strong> Selecting every <em>k</em>-th element from a list.</li>
-            <li><strong>Stratified Random:</strong> Dividing population into strata (e.g., departments) and sampling proportionally within each.</li>
-            <li><strong>Cluster & Multi-Stage:</strong> Sampling naturally occurring groups or clusters in stages.</li>
+            <li><strong>Driving Compass:</strong> Translates your topic into an explicit, answerable question (e.g., exploratory <em>"How"</em> / <em>"Why"</em> vs. explanatory <em>"What is the effect of..."</em>) operationalised via SMART objectives.</li>
+            <li><strong>Synchronisation Check:</strong> Every downstream decision—from philosophy to data collection—must exist solely to answer this exact research question.</li>
           </ul>
-          <h3>Non-Probability (Judgemental) Sampling</h3>
-          <p>Selection probability is unknown; ideal for in-depth qualitative or hard-to-reach populations:</p>
+        `
+      },
+      {
+        id: "4-3",
+        title: "Research Philosophy",
+        summary: "Aligning ontological and epistemological assumptions with your inquiry.",
+        lead: "Research design is the process of putting together these four different elements of a proposed research so that they are cohesive and synchronised.",
+        html: `
+          <h3>Element 3: Research Philosophy</h3>
           <ul>
-            <li><strong>Purposive:</strong> Selecting information-rich cases (extreme, heterogeneous, homogeneous, critical, or typical cases).</li>
-            <li><strong>Snowball:</strong> Initial participants refer subsequent informants from their network.</li>
-            <li><strong>Quota & Convenience / Self-Selection:</strong> Filling pre-set demographic quotas or sampling accessible volunteers.</li>
+            <li><strong>Worldview Alignment:</strong> Establishes whether you treat reality as objective and measurable (<em>Positivism / Realism</em>), socially constructed through human meaning (<em>Interpretivism</em>), or problem-driven across both (<em>Pragmatism</em>).</li>
+            <li><strong>Synchronisation Check:</strong> Your philosophical stance justifies what counts as valid evidence in your study.</li>
+          </ul>
+        `
+      },
+      {
+        id: "4-4",
+        title: "Approach",
+        summary: "Selecting deductive, inductive, or abductive reasoning to connect theory and data.",
+        lead: "Research design is the process of putting together these four different elements of a proposed research so that they are cohesive and synchronised.",
+        html: `
+          <h3>Element 4: Approach to Theory Development</h3>
+          <ul>
+            <li><strong>Reasoning Logic:</strong> Determines whether you test existing theory top-down via hypotheses (<em>Deduction</em>), build new theory bottom-up from rich observations (<em>Induction</em>), or iterate between data and theory (<em>Abduction</em>).</li>
+            <li><strong>Synchronisation Check:</strong> Deduction naturally pairs with structured quantitative designs; induction pairs with exploratory qualitative designs; abduction often bridges mixed methods.</li>
+          </ul>
+        `
+      },
+      {
+        id: "4-5",
+        title: "Method",
+        summary: "Choosing your methodological pathway: Quantitative, Qualitative, or Mixed Methods.",
+        lead: "Research design is the process of putting together these four different elements of a proposed research so that they are cohesive and synchronised.",
+        html: `
+          <h3>Element 5: Methodological Choice & Sampling</h3>
+          <ul>
+            <li><strong>Selecting Your Pathway:</strong> Based on your topic, question, philosophy, and approach, you commit to <strong>one</strong> of three primary methodological pathways in the next stage: <em>Quantitative</em>, <em>Qualitative</em>, or <em>Mixed Methods</em>.</li>
+            <li><strong>Sampling & Time Horizon:</strong> Defines who you sample (probability vs. non-probability sampling) and whether your study is cross-sectional (snapshot) or longitudinal (over time).</li>
           </ul>
         `
       }
     ]
   },
   {
-    id: "stage-5",
-    stepLabel: "Stage 5",
+    id: "stage-5a",
+    columnId: "col-5-branch",
+    isBranch: true,
+    stepLabel: "Pathway A",
     title: "Quantitative Data Collection & Analysis",
-    color: "#14202B", /* Meridian Deep Ink */
+    color: "#14202B",
     subtitle: "Surveys, experiments, data hygiene, regression, and ANOVA in JASP.",
     nodes: [
       {
-        id: "5-1",
+        id: "5a-1",
         title: "Survey Design & Sample Size Calculation",
         summary: "Adopting validated scales, ordering questions (DV first), and power analysis.",
         lead: "Strong surveys adapt validated constructs from prior peer-reviewed literature rather than inventing unverified questions from scratch.",
@@ -869,7 +907,7 @@ const RESEARCH_STAGES = [
         `
       },
       {
-        id: "5-2",
+        id: "5a-2",
         title: "5-Step Quantitative Data Preparation & Errors",
         summary: "Data types, central tendency, visualisation, missing values, outliers, and Type I/II errors.",
         lead: "Before running statistical models in JASP, clean and inspect your dataset so anomalies do not distort your findings.",
@@ -890,7 +928,7 @@ const RESEARCH_STAGES = [
         `
       },
       {
-        id: "5-3",
+        id: "5a-3",
         title: "Survey Analysis Pipeline in JASP",
         summary: "CFA factor loadings, Pearson correlation, residual normality, and regression.",
         lead: "Follow a 5-stage statistical sequence to validate your survey constructs and test predictive relationships.",
@@ -905,7 +943,7 @@ const RESEARCH_STAGES = [
         `
       },
       {
-        id: "5-4",
+        id: "5a-4",
         title: "Experimental Designs & ANOVA",
         summary: "A/B tests, RCTs, quasi-experiments, and One-Way / Two-Way ANOVA.",
         lead: "Experiments test true cause-and-effect by manipulating an independent variable while holding external factors constant.",
@@ -926,14 +964,16 @@ const RESEARCH_STAGES = [
     ]
   },
   {
-    id: "stage-6",
-    stepLabel: "Stage 6",
+    id: "stage-5b",
+    columnId: "col-5-branch",
+    isBranch: true,
+    stepLabel: "Pathway B",
     title: "Qualitative Data Collection & Analysis",
-    color: "#7B3F2E", /* Warm Umber */
+    color: "#7B3F2E",
     subtitle: "Interviews, focus groups, case studies, Gioia coding, and trustworthiness.",
     nodes: [
       {
-        id: "6-1",
+        id: "5b-1",
         title: "Qualitative Foundations & Trustworthiness",
         summary: "Seeing through participants' eyes and Lincoln & Guba's 4 trustworthiness criteria.",
         lead: "Qualitative research explores 'why' and 'how' in natural settings, prioritising thick contextual description over statistical generalisation.",
@@ -953,7 +993,7 @@ const RESEARCH_STAGES = [
         `
       },
       {
-        id: "6-2",
+        id: "5b-2",
         title: "Conducting Interviews & Focus Groups",
         summary: "The 7-step interview question arc, rapport best practices, and group dynamics.",
         lead: "Every interview question must map back to answering your research question without leading or judging the participant.",
@@ -976,7 +1016,7 @@ const RESEARCH_STAGES = [
         `
       },
       {
-        id: "6-3",
+        id: "5b-3",
         title: "Gioia Method of Thematic Coding",
         summary: "Moving systematically from raw transcript quotes to 1st-order, 2nd-order, and theory.",
         lead: "The Gioia method bridges rigorous qualitative coding with inductive theory building across iterative analytical steps.",
@@ -992,7 +1032,7 @@ const RESEARCH_STAGES = [
         `
       },
       {
-        id: "6-4",
+        id: "5b-4",
         title: "Case Study Research Strategy",
         summary: "Single vs. multiple, holistic vs. embedded cases, and the 9-step execution flow.",
         lead: "A case study investigates a contemporary phenomenon in depth within its real-life context using multiple sources of evidence.",
@@ -1011,14 +1051,16 @@ const RESEARCH_STAGES = [
     ]
   },
   {
-    id: "stage-7",
-    stepLabel: "Stage 7",
+    id: "stage-5c",
+    columnId: "col-5-branch",
+    isBranch: true,
+    stepLabel: "Pathway C",
     title: "Mixed Methods & Triangulation",
-    color: "#3F5E63", /* Muted Slate Teal */
+    color: "#3F5E63",
     subtitle: "Combining QUAL and QUAN designs, Delphi consensus, and cross-source synthesis.",
     nodes: [
       {
-        id: "7-1",
+        id: "5c-1",
         title: "Mixed-Methods Priority, Sequence & Designs",
         summary: "Convergent parallel, exploratory sequential, explanatory sequential, and embedded designs.",
         lead: "When combining qualitative and quantitative methods, make explicit decisions on priority (equal vs. dominant weight) and sequence.",
@@ -1037,7 +1079,7 @@ const RESEARCH_STAGES = [
         `
       },
       {
-        id: "7-2",
+        id: "5c-2",
         title: "The 4 Types of Triangulation",
         summary: "Cross-checking findings across methods, data sources, investigators, and theories.",
         lead: "Triangulation uses multiple reference points to strengthen credibility, reduce single-method bias, and capture complex business realities.",
@@ -1054,14 +1096,15 @@ const RESEARCH_STAGES = [
     ]
   },
   {
-    id: "stage-8",
-    stepLabel: "Stage 8",
+    id: "stage-6",
+    columnId: "col-6",
+    stepLabel: "Stage 6",
     title: "Academic Argument, Ethics & Execution",
-    color: "#8F3320", /* Deep Terracotta */
+    color: "#8F3320",
     subtitle: "Structuring your thesis argument, ethical governance, and coherence.",
     nodes: [
       {
-        id: "8-1",
+        id: "6-1",
         title: "Building a 4-Part Academic Argument",
         summary: "Claim, Proof, Objection, and Conclusion mapped to dissertation chapters.",
         lead: "Your entire proposal and dissertation form a single, cohesive evidence-based argument—not a disconnected collection of chapters.",
@@ -1082,7 +1125,7 @@ const RESEARCH_STAGES = [
         `
       },
       {
-        id: "8-2",
+        id: "6-2",
         title: "Research Ethics, Access & Governance",
         summary: "Informed consent, Plain Language Statements, data protection, and ethical AI use.",
         lead: "Ethical integrity protects participants, organisations, and the credibility of your academic work from day one.",
@@ -1097,7 +1140,7 @@ const RESEARCH_STAGES = [
         `
       },
       {
-        id: "8-3",
+        id: "6-3",
         title: "Proposal Coherence & Project Management",
         summary: "Ensuring end-to-end alignment and planning realistic execution timelines.",
         lead: "A high-scoring proposal demonstrates an unbroken golden thread linking your topic, literature, philosophy, methods, and timeline.",
@@ -1148,8 +1191,12 @@ function buildMindMap() {
   stageRibbon.innerHTML = "";
   mindmapTrack.innerHTML = "";
 
+  // Group stages into horizontal columns (so Pathway A, B, C stack vertically in one column)
+  const columns = [];
+  const columnMap = {};
+
   RESEARCH_STAGES.forEach((stage, sIdx) => {
-    // Top stage pill using Meridian .chip class
+    // Top stage chip
     const pill = document.createElement("button");
     pill.className = "chip";
     pill.dataset.stageIdx = sIdx;
@@ -1160,51 +1207,76 @@ function buildMindMap() {
     });
     stageRibbon.appendChild(pill);
 
-    // Mind map column block using Meridian card aesthetics
-    const block = document.createElement("section");
-    block.className = "stage-block";
-    block.id = `block-${sIdx}`;
-    block.style.setProperty("--stage-color", stage.color);
+    if (!columnMap[stage.columnId]) {
+      columnMap[stage.columnId] = {
+        id: stage.columnId,
+        isBranch: Boolean(stage.isBranch),
+        stages: []
+      };
+      columns.push(columnMap[stage.columnId]);
+    }
+    columnMap[stage.columnId].stages.push({ stage, sIdx });
+  });
 
-    const header = document.createElement("div");
-    header.className = "block-header";
-    header.innerHTML = `
-      <span class="block-step-tag" style="background:${stage.color}">${stage.stepLabel}</span>
-      <h2>${stage.title}</h2>
-      <p>${stage.subtitle}</p>
-    `;
-    header.addEventListener("click", () => {
-      const firstStepOfStage = FLAT_STEPS.findIndex(item => item.stageIndex === sIdx);
-      if (firstStepOfStage !== -1) goToStep(firstStepOfStage);
-    });
-    block.appendChild(header);
+  columns.forEach(col => {
+    const colEl = document.createElement("div");
+    colEl.className = col.isBranch ? "stage-column branch-stack" : "stage-column";
 
-    const nodeList = document.createElement("div");
-    nodeList.className = "node-list";
+    if (col.isBranch) {
+      const banner = document.createElement("div");
+      banner.className = "branch-banner";
+      banner.textContent = "Choose One Methodological Pathway";
+      colEl.appendChild(banner);
+    }
 
-    stage.nodes.forEach((node, nIdx) => {
-      const globalIdx = FLAT_STEPS.findIndex(item => item.stageIndex === sIdx && item.nodeIndexInStage === nIdx);
-      const card = document.createElement("div");
-      card.className = "topic-node";
-      card.id = `node-${globalIdx}`;
-      card.style.setProperty("--stage-color", stage.color);
-      card.innerHTML = `
-        <div class="node-meta">
-          <span>${stage.stepLabel}.${nIdx + 1}</span>
-          <span>Step ${globalIdx + 1}/${FLAT_STEPS.length}</span>
-        </div>
-        <div class="node-title">${node.title}</div>
-        <div class="node-summary">${node.summary}</div>
+    col.stages.forEach(({ stage, sIdx }) => {
+      const block = document.createElement("section");
+      block.className = "stage-block";
+      block.id = `block-${sIdx}`;
+      block.style.setProperty("--stage-color", stage.color);
+
+      const header = document.createElement("div");
+      header.className = "block-header";
+      header.innerHTML = `
+        <span class="block-step-tag" style="background:${stage.color}">${stage.stepLabel}</span>
+        <h2>${stage.title}</h2>
+        <p>${stage.subtitle}</p>
       `;
-      card.addEventListener("click", (e) => {
-        e.stopPropagation();
-        goToStep(globalIdx);
+      header.addEventListener("click", () => {
+        const firstStepOfStage = FLAT_STEPS.findIndex(item => item.stageIndex === sIdx);
+        if (firstStepOfStage !== -1) goToStep(firstStepOfStage);
       });
-      nodeList.appendChild(card);
+      block.appendChild(header);
+
+      const nodeList = document.createElement("div");
+      nodeList.className = "node-list";
+
+      stage.nodes.forEach((node, nIdx) => {
+        const globalIdx = FLAT_STEPS.findIndex(item => item.stageIndex === sIdx && item.nodeIndexInStage === nIdx);
+        const card = document.createElement("div");
+        card.className = "topic-node";
+        card.id = `node-${globalIdx}`;
+        card.style.setProperty("--stage-color", stage.color);
+        card.innerHTML = `
+          <div class="node-meta">
+            <span>${stage.stepLabel}.${nIdx + 1}</span>
+            <span>Step ${globalIdx + 1}/${FLAT_STEPS.length}</span>
+          </div>
+          <div class="node-title">${node.title}</div>
+          <div class="node-summary">${node.summary}</div>
+        `;
+        card.addEventListener("click", (e) => {
+          e.stopPropagation();
+          goToStep(globalIdx);
+        });
+        nodeList.appendChild(card);
+      });
+
+      block.appendChild(nodeList);
+      colEl.appendChild(block);
     });
 
-    block.appendChild(nodeList);
-    mindmapTrack.appendChild(block);
+    mindmapTrack.appendChild(colEl);
   });
 }
 
@@ -1231,7 +1303,7 @@ function goToStep(index) {
     nodeEl.classList.toggle("visited-node", idx <= currentStepIndex);
   });
 
-  // Smoothly scroll active block into view
+  // Smoothly scroll active block into view (both horizontally and vertically for stacked branches)
   const activeBlock = document.getElementById(`block-${current.stageIndex}`);
   if (activeBlock) {
     activeBlock.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
