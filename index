@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Research Methods — Interactive Research Journey Mind Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Meridian — design tokens & paper-grain */
+    :root {
+      --ink: #14202B;
+      --ink-soft: #3A4A5C;
+      --parchment: #F6F1E7;
+      --parchment-warm: #EDE4D1;
+      --rule: #C9BFA8;
+      --accent: #B8442A;
+      --accent-soft: #E8C4B6;
+      --success: #4A6B3F;
+      --warning: #C68A2E;
+      --white2: #FFFDF9;
+      --shadow-paper: 0 1px 2px rgba(20,32,43,0.04), 0 8px 24px rgba(20,32,43,0.06);
+      --shadow-paper-lg: 0 4px 10px rgba(20,32,43,0.08), 0 16px 36px rgba(20,32,43,0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--parchment);
+      background-image:
+        radial-gradient(rgba(20,32,43,0.025) 1px, transparent 1px),
+        radial-gradient(rgba(20,32,43,0.018) 1px, transparent 1px);
+      background-size: 3px 3px, 7px 7px;
+      background-position: 0 0, 1px 2px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Focus rings — terracotta */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    /* Meridian Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 500;
+      font-size: 0.85rem;
+      line-height: 1.2;
+      transition: background 0.2s ease-out, color 0.2s ease-out, border-color 0.2s;
+      border: 1px solid var(--rule);
+      background: var(--white2);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--parchment-warm);
+      border-color: var(--ink-soft);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--white2);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #9a3823;
+      border-color: #9a3823;
+      color: var(--white2);
+    }
+
+    /* Top Header & Stage Ribbon */
+    header {
+      background: var(--white2);
+      border-bottom: 1px solid var(--rule);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      z-index: 20;
+      box-shadow: var(--shadow-paper);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .title-group h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.28rem;
+      font-weight: 600;
+      letter-spacing: -0.012em;
+      color: var(--ink);
+    }
+
+    .title-group p {
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    .view-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Meridian Chips for Stage Quick-Jump */
+    .stage-ribbon {
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      background: var(--white2);
+      border: 1px solid var(--rule);
+      color: var(--ink-soft);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease-out;
+    }
+
+    .chip:hover {
+      color: var(--ink);
+      border-color: var(--ink-soft);
+      background: var(--parchment-warm);
+    }
+
+    .chip-active {
+      background: var(--accent);
+      color: var(--white2) !important;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .chip-active .stage-dot {
+      background: var(--white2) !important;
+    }
+
+    /* Main Split Workspace: Wide Mind Map + Detail Reader */
+    .workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Wide Horizontal Mind Map Viewport */
+    .map-viewport {
+      flex: 1;
+      overflow-x: auto;
+      overflow-y: auto;
+      padding: 2rem 2.75rem 6.5rem 2.75rem;
+      scroll-behavior: smooth;
+      position: relative;
+    }
+
+    .mindmap-track {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 2.75rem;
+      min-height: 100%;
+      padding-right: 7rem;
+    }
+
+    /* Stage Column (Meridian Card) */
+    .stage-block {
+      width: 332px;
+      flex-shrink: 0;
+      background: var(--white2);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      box-shadow: var(--shadow-paper);
+      padding: 1.25rem;
+      position: relative;
+      transition: transform 0.25s ease-out, box-shadow 0.25s ease-out, border-color 0.25s ease-out, opacity 0.25s ease-out;
+    }
+
+    .stage-block::after {
+      content: "→";
+      position: absolute;
+      right: -2.05rem;
+      top: 1.85rem;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      opacity: 0.65;
+    }
+
+    .stage-block:last-child::after {
+      display: none;
+    }
+
+    .stage-block.active-block {
+      border: 1.5px solid var(--accent);
+      box-shadow: var(--shadow-paper-lg);
+      transform: translateY(-3px);
+    }
+
+    .stage-block.dimmed {
+      opacity: 0.55;
+    }
+
+    .block-header {
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 0.8rem;
+      margin-bottom: 0.95rem;
+      cursor: pointer;
+    }
+
+    .block-step-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.22rem 0.58rem;
+      border-radius: 6px;
+      margin-bottom: 0.45rem;
+      color: var(--white2);
+      background: var(--stage-color, var(--accent));
+    }
+
+    .block-header h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.08rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .block-header p {
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+      margin-top: 0.3rem;
+      line-height: 1.45;
+    }
+
+    /* Sub-nodes inside each Block */
+    .node-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      position: relative;
+      padding-left: 0.85rem;
+      border-left: 1.5px solid var(--rule);
+    }
+
+    .topic-node {
+      background: var(--parchment);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease-out;
+    }
+
+    .topic-node::before {
+      content: "";
+      position: absolute;
+      left: -0.92rem;
+      top: 50%;
+      width: 0.85rem;
+      height: 1.5px;
+      background: var(--rule);
+    }
+
+    .topic-node:hover {
+      border-color: var(--ink-soft);
+      background: var(--parchment-warm);
+    }
+
+    .topic-node.active-node {
+      background: var(--parchment-warm);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(184, 68, 42, 0.15);
+      transform: translateX(4px);
+    }
+
+    .topic-node.visited-node {
+      border-left: 3.5px solid var(--stage-color, var(--success));
+    }
+
+    .topic-node.active-node.visited-node {
+      border-left: 3.5px solid var(--accent);
+    }
+
+    .node-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 0.2rem;
+    }
+
+    .node-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.32;
+    }
+
+    .node-summary {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      margin-top: 0.25rem;
+      line-height: 1.38;
+    }
+
+    /* Right Side Detailed Study Drawer */
+    .detail-panel {
+      width: 455px;
+      max-width: 100vw;
+      background: var(--white2);
+      border-left: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      z-index: 15;
+      box-shadow: -4px 0 20px rgba(20, 32, 43, 0.05);
+    }
+
+    .detail-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 1.5rem 6.5rem 1.5rem;
+    }
+
+    .detail-breadcrumb {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+
+    .detail-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.42rem;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.85rem;
+      color: var(--ink);
+    }
+
+    /* Meridian callout quote style */
+    .detail-lead {
+      font-family: 'Fraunces', Georgia, serif;
+      font-style: italic;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--parchment);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+      margin-bottom: 1.15rem;
+    }
+
+    .detail-body h3 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 1.15rem 0 0.5rem 0;
+    }
+
+    .detail-body p {
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      line-height: 1.55;
+      margin-bottom: 0.45rem;
+    }
+
+    .detail-body ul {
+      padding-left: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.87rem;
+      line-height: 1.52;
+      color: var(--ink-soft);
+    }
+
+    .detail-body li strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .detail-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin: 0.75rem 0;
+      font-size: 0.8rem;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .detail-table th, .detail-table td {
+      border-bottom: 1px solid var(--rule);
+      border-right: 1px solid var(--rule);
+      padding: 0.48rem 0.6rem;
+      text-align: left;
+      vertical-align: top;
+      color: var(--ink-soft);
+    }
+
+    .detail-table tr:last-child td { border-bottom: none; }
+    .detail-table th:last-child, .detail-table td:last-child { border-right: none; }
+
+    .detail-table th {
+      background: var(--parchment-warm);
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .detail-table td strong {
+      color: var(--ink);
+    }
+
+    .callout-tip {
+      margin-top: 1rem;
+      background: var(--parchment-warm);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--success);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.84rem;
+      line-height: 1.48;
+      color: var(--ink);
+    }
+
+    /* Bottom Floating Walkthrough Bar */
+    .walkthrough-bar {
+      position: fixed;
+      bottom: 1.15rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: var(--white2);
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      box-shadow: var(--shadow-paper-lg);
+      border: 1px solid rgba(255, 253, 249, 0.14);
+      z-index: 30;
+    }
+
+    .walkthrough-bar button {
+      border-radius: 999px;
+      padding: 0.42rem 0.95rem;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease-out;
+    }
+
+    .walkthrough-bar .btn-prev {
+      background: rgba(255, 253, 249, 0.1);
+      color: var(--white2);
+      border: 1px solid rgba(255, 253, 249, 0.22);
+    }
+
+    .walkthrough-bar .btn-prev:hover:not(:disabled) {
+      background: rgba(255, 253, 249, 0.18);
+    }
+
+    .walkthrough-bar .btn-prev:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .walkthrough-bar .btn-next {
+      background: var(--accent);
+      color: var(--white2);
+      border: 1px solid var(--accent);
+      font-weight: 600;
+    }
+
+    .walkthrough-bar .btn-next:hover:not(:disabled) {
+      background: #9a3823;
+      border-color: #9a3823;
+    }
+
+    .walkthrough-bar .btn-next:disabled {
+      background: var(--success);
+      border-color: var(--success);
+      cursor: default;
+    }
+
+    .progress-readout {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--parchment);
+      min-width: 145px;
+      text-align: center;
+    }
+
+    @media (max-width: 960px) {
+      .workspace { flex-direction: column; }
+      .map-viewport { height: 52%; padding: 1.25rem; }
+      .detail-panel { width: 100%; height: 48%; border-left: none; border-top: 1px solid var(--rule); }
+      .walkthrough-bar { bottom: 0.65rem; padding: 0.45rem 0.75rem; gap: 0.5rem; }
+      .progress-readout { min-width: 105px; font-size: 0.74rem; }
+    }
+
+    @media print {
+      @page { margin: 18mm 14mm; }
+      body { background: white; color: black; height: auto; overflow: visible; }
+      header, .walkthrough-bar, .map-viewport { display: none !important; }
+      .detail-panel { width: 100%; border: none; box-shadow: none; }
+      .detail-scroll { overflow: visible; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="title-group">
+      <h1>Business Research Methods — Research Process Map</h1>
+      <p>Select any node or use <strong>Next Step</strong> (or ← / → arrow keys) to trace the complete research journey in order.</p>
+    </div>
+    <div class="view-controls">
+      <button class="btn" id="btnOverview" title="Toggle dimmed focus mode">Show All Blocks Clearly</button>
+      <button class="btn" id="btnReset">Restart Journey</button>
+    </div>
+  </div>
+  <div class="stage-ribbon" id="stageRibbon"></div>
+</header>
+
+<div class="workspace">
+  <div class="map-viewport" id="mapViewport">
+    <div class="mindmap-track" id="mindmapTrack"></div>
+  </div>
+
+  <aside class="detail-panel">
+    <div class="detail-scroll" id="detailContent"></div>
+  </aside>
+</div>
+
+<div class="walkthrough-bar">
+  <button class="btn-prev" id="btnPrev">← Previous</button>
+  <div class="progress-readout" id="progressReadout">Step 1 of 22</div>
+  <button class="btn-next" id="btnNext">Next Step →</button>
+</div>
+
+<script>
+const RESEARCH_STAGES = [
+  {
+    id: "stage-1",
+    stepLabel: "Stage 1",
+    title: "Foundations & Topic Selection",
+    color: "#B8442A", /* Meridian Terracotta Accent */
+    subtitle: "From initial spark to a focused research question and SMART objectives.",
+    nodes: [
+      {
+        id: "1-1",
+        title: "Nature of Business Research & Dissertation",
+        summary: "Basic vs. applied research and postgraduate dissertation expectations.",
+        lead: "Business research is a systematic journey into the unknown—combining academic theory, primary data, and rigorous analysis.",
+        html: `
+          <h3>Basic vs. Applied Research</h3>
+          <ul>
+            <li><strong>Basic Research:</strong> Expands universal knowledge of business and management processes; driven by academic curiosity with flexible timescales.</li>
+            <li><strong>Applied Research:</strong> Solves a specific practical problem inside an organisation; directly relevant to managers under tight timescales.</li>
+          </ul>
+          <h3>Postgraduate Dissertation Context</h3>
+          <ul>
+            <li><strong>Scope:</strong> Typically 15,000–25,000 words (60 out of 180 credits at NFQ Level 9).</li>
+            <li><strong>Core Pillars:</strong> Must combine <em>academic theory</em>, <em>primary data</em>, and <em>systematic analysis</em>—it is an academic study, not a commercial business plan.</li>
+            <li><strong>Intellectual Entrepreneurship:</strong> You sit at the centre of the research process; iterative reflection and revision are built into every stage.</li>
+          </ul>
+        `
+      },
+      {
+        id: "1-2",
+        title: "Attributes & Idea Generation",
+        summary: "Qualities of a viable topic and techniques to generate and refine ideas.",
+        lead: "A strong research topic balances personal motivation, theoretical relevance, and practical feasibility.",
+        html: `
+          <h3>Attributes of a Good Research Topic</h3>
+          <ul>
+            <li><strong>Capability & Feasibility:</strong> Within your skill set, budget, and strict time constraints.</li>
+            <li><strong>Data Accessibility:</strong> Necessary informants or datasets can realistically be reached early.</li>
+            <li><strong>Theoretically Relevant:</strong> Connects directly to established concepts and academic discourse.</li>
+            <li><strong>Symmetry of Potential Outcomes:</strong> Results will be valuable regardless of whether hypotheses are supported or rejected.</li>
+            <li><strong>Fresh Insights:</strong> Moves beyond simple fact-gathering to generate new understanding.</li>
+          </ul>
+          <h3>Generating & Refining Ideas</h3>
+          <ul>
+            <li><strong>Idea Sources:</strong> Examine your strengths and past coursework, inspect the <em>"Future Research"</em> section of recent empirical papers, brainstorm, or shadow employees.</li>
+            <li><strong>Refinement Tools:</strong> Use a <em>preliminary study</em> (informal discussions and scoping), the <em>Delphi technique</em> (iterative expert consensus), and <em>working up & narrowing down</em> from a broad domain to a specific aspect.</li>
+          </ul>
+        `
+      },
+      {
+        id: "1-3",
+        title: "Research Questions & SMART Objectives",
+        summary: "The 6 question archetypes, Goldilocks test, and operational objectives.",
+        lead: "Ideas only become research projects when translated into a focused question and written, operational objectives.",
+        html: `
+          <h3>The 6 Research Question Archetypes</h3>
+          <table class="detail-table">
+            <tr><th>Type</th><th>Focus</th><th>Example</th></tr>
+            <tr><td><strong>What</strong></td><td>Descriptive (facts, definitions)</td><td>What factors affect consumer satisfaction?</td></tr>
+            <tr><td><strong>Where</strong></td><td>Contextual (locations, markets)</td><td>Where do startups fail in year one?</td></tr>
+            <tr><td><strong>Who</strong></td><td>Stakeholders (groups, demographics)</td><td>Who are the target adopters of this tool?</td></tr>
+            <tr><td><strong>When</strong></td><td>Temporal (trends, sequences)</td><td>When is the optimal launch window?</td></tr>
+            <tr><td><strong>How</strong></td><td>Process / Explanatory</td><td>How does social media impact brand loyalty?</td></tr>
+            <tr><td><strong>Why</strong></td><td>Causal (deep causes & effects)</td><td>Why do employees leave despite high pay?</td></tr>
+          </table>
+          <h3>SMART Objectives & Theory</h3>
+          <ul>
+            <li><strong>Goldilocks Test:</strong> Ensure the RQ is neither too broad to finish nor too narrow to yield meaningful insights.</li>
+            <li><strong>SMART Criteria:</strong> Objectives operationalise your RQ and must be <em>Specific, Measurable, Achievable, Realistic,</em> and <em>Timely</em>.</li>
+            <li><strong>Role of Theory:</strong> Theory moves your project beyond mere "intelligence gathering" by explaining <em>why</em> relationships occur.</li>
+          </ul>
+        `
+      }
+    ]
+  },
+  {
+    id: "stage-2",
+    stepLabel: "Stage 2",
+    title: "Critical Literature Review & Theory",
+    color: "#3A4A5C", /* Meridian Ink-Soft */
+    subtitle: "Mapping existing knowledge, spotting the gap, and building a conceptual framework.",
+    nodes: [
+      {
+        id: "2-1",
+        title: "Purpose & Funnel Structure of a Review",
+        summary: "Guarding against reinventing the wheel and structuring a critical narrative.",
+        lead: "A literature review is a critical synthesis—not an article-by-article summary—that justifies your study and reveals your gap.",
+        html: `
+          <h3>Why Conduct a Critical Review?</h3>
+          <ul>
+            <li>Familiarise yourself with the "lay of the land" (trends, dominant methods, philosophies).</li>
+            <li>Guard against reinventing the wheel and uncover a clear <strong>research gap</strong>.</li>
+            <li>Refine your initial research question into a sharp, literature-grounded question (RQ v2).</li>
+          </ul>
+          <h3>The Funnel Structure</h3>
+          <ul>
+            <li><strong>1. Broad Overview:</strong> Introduce the overarching domain and key debates.</li>
+            <li><strong>2. Thematic Synthesis:</strong> Organise by themes rather than chronological summaries; compare and contrast key authors.</li>
+            <li><strong>3. Three Core Source Types:</strong> Integrate <em>Contextual</em> (industry background), <em>Conceptual</em> (supporting theories and models), and <em>Empirical</em> (data-backed findings) literature.</li>
+            <li><strong>4. Narrow to the Gap:</strong> Pinpoint what is missing and transition smoothly into your conceptual framework.</li>
+          </ul>
+        `
+      },
+      {
+        id: "2-2",
+        title: "6-Step Search Strategy & Zotero",
+        summary: "Parameters, keywords, critical reading spreadsheets, and citation management.",
+        lead: "A disciplined search strategy prevents information overload and keeps your references audit-ready.",
+        html: `
+          <h3>The 6-Step Literature Search Strategy</h3>
+          <ul>
+            <li><strong>Step 1 — Define Parameters:</strong> Set boundaries for language, subject area, business sector, geography, publication window (e.g., last 10 years), and source type (peer-reviewed journals and books).</li>
+            <li><strong>Step 2 — Generate Keywords:</strong> Extract search terms and synonyms from preliminary readings.</li>
+            <li><strong>Step 3 — Shortlist & Store:</strong> Search academic library databases and Google Scholar; save immediately into <strong>Zotero</strong> (or another citation manager) to automate Harvard citations.</li>
+            <li><strong>Step 4 — Read Critically:</strong> Preview abstracts and findings first; log papers in a <em>Literature Review Spreadsheet</em> to summarise and synthesise across studies.</li>
+            <li><strong>Step 5 — Identify the Gap:</strong> Locate contradictions, under-studied contexts, or unexamined variables.</li>
+            <li><strong>Step 6 — Rewrite RQ (Version 2):</strong> Align your research question directly to fit that gap.</li>
+          </ul>
+        `
+      },
+      {
+        id: "2-3",
+        title: "Theory & Conceptual Framework",
+        summary: "Mapping IVs, DVs, mediators, and moderators into a testable or guiding model.",
+        lead: "Theory provides a well-substantiated explanation of how the business world works; your conceptual framework maps the exact variables you will investigate.",
+        html: `
+          <h3>What Does a Theory Look Like?</h3>
+          <ul>
+            <li>A theory explains, predicts, and helps influence outcomes based on evidence and reasoning—for example, Davis's (1989) <strong>Technology Acceptance Model (TAM)</strong> linking <em>Perceived Usefulness</em> and <em>Perceived Ease of Use</em> to <em>Attitude</em>, <em>Behavioral Intention</em>, and <em>Actual System Use</em>.</li>
+          </ul>
+          <h3>Building Your Conceptual Framework</h3>
+          <ul>
+            <li><strong>Independent Variable (IV):</strong> The presumed cause or predictor you measure or manipulate.</li>
+            <li><strong>Dependent Variable (DV):</strong> The primary outcome you are trying to explain or predict.</li>
+            <li><strong>Mediator:</strong> Explains <em>how</em> or <em>why</em> an IV affects a DV (the mechanism in between).</li>
+            <li><strong>Moderator:</strong> Affects the <em>strength</em> or <em>direction</em> of the relationship between IV and DV (e.g., gender, experience).</li>
+          </ul>
+          <div class="callout-tip"><strong>Diagram + Commentary:</strong> Always pair your visual box-and-arrow framework with narrative commentary explaining each link via existing literature.</div>
+        `
+      }
+    ]
+  },
+  {
+    id: "stage-3",
+    stepLabel: "Stage 3",
+    title: "Research Philosophy & Approach",
+    color: "#4A6B3F", /* Meridian Sage Success */
+    subtitle: "Peeling Saunders' Research Onion: worldview assumptions and reasoning logic.",
+    nodes: [
+      {
+        id: "3-1",
+        title: "Ontology, Epistemology & Axiology",
+        summary: "The three foundational philosophical assumptions behind every study.",
+        lead: "Your research philosophy reflects your assumptions about reality and knowledge—and directly dictates which methods make sense.",
+        html: `
+          <h3>Core Philosophical Assumptions</h3>
+          <ul>
+            <li><strong>Ontology (Nature of Reality):</strong> How do you view the world? <em>Objectivism</em> treats social entities (e.g., organisational structure) as external, measurable facts; <em>Subjectivism</em> views reality as socially constructed through actors' perceptions and actions.</li>
+            <li><strong>Epistemology (Acceptable Knowledge):</strong> What counts as valid evidence? Should you check objective system usage logs (Positivism) or ask employees about their lived experience (Interpretivism)?</li>
+            <li><strong>Axiology (Role of Values):</strong> How do your own values influence the research? Ranges from striving for a value-free, detached stance to acknowledging that researcher values are bound up in interpretation.</li>
+          </ul>
+        `
+      },
+      {
+        id: "3-2",
+        title: "Four Core Research Philosophies",
+        summary: "Positivism, Realism, Interpretivism, and Pragmatism compared.",
+        lead: "Use the HARP (Heightening your Awareness of your Research Philosophy) lens to align your worldview with your research question.",
+        html: `
+          <table class="detail-table">
+            <tr><th>Philosophy</th><th>Ontology & Epistemology</th><th>Typical Methods</th></tr>
+            <tr><td><strong>Positivism</strong></td><td>External, objective reality; only observable phenomena yield credible, law-like generalisations.</td><td>Highly structured, large samples, quantitative measurement.</td></tr>
+            <tr><td><strong>Realism</strong></td><td>Objective reality exists independent of human mind (direct vs. critical realism conditioned by social context).</td><td>Methods must fit subject matter; quantitative or qualitative.</td></tr>
+            <tr><td><strong>Interpretivism</strong></td><td>Socially constructed, multiple realities; focuses on subjective meanings motivating human actions.</td><td>Small samples, in-depth qualitative investigations.</td></tr>
+            <tr><td><strong>Pragmatism</strong></td><td>Practical focus on answering the RQ; integrates objective facts and subjective meanings as needed.</td><td>Mixed or multiple-method designs.</td></tr>
+          </table>
+        `
+      },
+      {
+        id: "3-3",
+        title: "Deductive, Inductive & Abductive Approaches",
+        summary: "Top-down theory testing, bottom-up theory building, and iterative elaboration.",
+        lead: "The second layer of Saunders' Research Onion defines how your study relates to theory.",
+        html: `
+          <ul>
+            <li><strong>Deduction (Testing Theory — Top-Down):</strong> Starts with established theory → formulates testable hypotheses → collects structured, controlled quantitative data → confirms or rejects hypotheses to generalise conclusions.</li>
+            <li><strong>Induction (Building Theory — Bottom-Up):</strong> Starts with specific observations → detects patterns → builds substantive and formal theory from qualitative data within its rich context; flexible structure where researcher is part of the process.</li>
+            <li><strong>Abduction (Theory Elaboration):</strong> Starts from surprising empirical facts + partial theory → iterates between theory and practice to infer the most plausible explanation (often using mixed methods).</li>
+          </ul>
+        `
+      }
+    ]
+  },
+  {
+    id: "stage-4",
+    stepLabel: "Stage 4",
+    title: "Research Design & Sampling",
+    color: "#C68A2E", /* Meridian Ochre Warning */
+    subtitle: "Architectural blueprint: strategies, choices, time horizons, and sampling.",
+    nodes: [
+      {
+        id: "4-1",
+        title: "Research Design Blueprint (What, Why, How)",
+        summary: "Purpose types, methodological choices, and time horizons.",
+        lead: "Research design is the architect's blueprint turning your research question into an executable project within real-world constraints.",
+        html: `
+          <h3>Purpose of Research (Why)</h3>
+          <ul>
+            <li><strong>Exploratory:</strong> Clarifying an unfamiliar problem or phenomenon.</li>
+            <li><strong>Descriptive:</strong> Accurately profiling people, events, or situations.</li>
+            <li><strong>Explanatory:</strong> Establishing causal relationships between variables.</li>
+            <li><strong>Prescriptive:</strong> Recommending actionable interventions.</li>
+          </ul>
+          <h3>Choices & Time Horizons (Saunders' Onion)</h3>
+          <ul>
+            <li><strong>Methodological Choice:</strong> <em>Mono-method</em> (single data technique), <em>Multi-method</em> (multiple techniques within either quant or qual), or <em>Mixed methods</em> (combining both).</li>
+            <li><strong>Time Horizon:</strong> <em>Cross-sectional</em> (a "snapshot" at one point in time) vs. <em>Longitudinal</em> (tracking change and development over time).</li>
+          </ul>
+        `
+      },
+      {
+        id: "4-2",
+        title: "Probability vs. Non-Probability Sampling",
+        summary: "Selecting a representative or purposive subset from your target population.",
+        lead: "Because surveying an entire population is rarely feasible under time and budget limits, your sampling strategy determines who provides your evidence.",
+        html: `
+          <h3>Probability (Representative) Sampling</h3>
+          <p>Every member of the population has a known, non-zero chance of selection—enabling statistical generalisation:</p>
+          <ul>
+            <li><strong>Simple Random:</strong> Random selection from a complete sampling frame.</li>
+            <li><strong>Systematic:</strong> Selecting every <em>k</em>-th element from a list.</li>
+            <li><strong>Stratified Random:</strong> Dividing population into strata (e.g., departments) and sampling proportionally within each.</li>
+            <li><strong>Cluster & Multi-Stage:</strong> Sampling naturally occurring groups or clusters in stages.</li>
+          </ul>
+          <h3>Non-Probability (Judgemental) Sampling</h3>
+          <p>Selection probability is unknown; ideal for in-depth qualitative or hard-to-reach populations:</p>
+          <ul>
+            <li><strong>Purposive:</strong> Selecting information-rich cases (extreme, heterogeneous, homogeneous, critical, or typical cases).</li>
+            <li><strong>Snowball:</strong> Initial participants refer subsequent informants from their network.</li>
+            <li><strong>Quota & Convenience / Self-Selection:</strong> Filling pre-set demographic quotas or sampling accessible volunteers.</li>
+          </ul>
+        `
+      }
+    ]
+  },
+  {
+    id: "stage-5",
+    stepLabel: "Stage 5",
+    title: "Quantitative Data Collection & Analysis",
+    color: "#14202B", /* Meridian Deep Ink */
+    subtitle: "Surveys, experiments, data hygiene, regression, and ANOVA in JASP.",
+    nodes: [
+      {
+        id: "5-1",
+        title: "Survey Design & Sample Size Calculation",
+        summary: "Adopting validated scales, ordering questions (DV first), and power analysis.",
+        lead: "Strong surveys adapt validated constructs from prior peer-reviewed literature rather than inventing unverified questions from scratch.",
+        html: `
+          <h3>Questionnaire Best Practices (MS Forms)</h3>
+          <ul>
+            <li><strong>Source Validated Scales:</strong> Adopt or adapt multi-item constructs from published studies (e.g., 4 items measuring Customer Loyalty).</li>
+            <li><strong>Question Sequence:</strong> Start with <em>Consent</em> → <em>Dependent Variable (DV)</em> items → <em>Independent Variables (IVs)</em> → <em>Mediators/Moderators</em> → put <em>Demographics</em> at the very end.</li>
+            <li><strong>Avoid Pitfalls:</strong> Never write double-barrelled questions (e.g., asking about quality <em>and</em> price in one item) or leading questions. Ask exact values for age, ranges for income, and include "Prefer not to answer" for sensitive items.</li>
+            <li><strong>Pilot Test:</strong> Test yourself, send to peers, and print to catch typos before distributing.</li>
+          </ul>
+          <h3>Sample Size Power Calculation</h3>
+          <ul>
+            <li>Use a power calculator (e.g., Statistics Kingdom → Regression) with α = 0.05, Power = 0.80, Medium effect (0.3), and set <strong>Predictors (p)</strong> = total count of IVs + mediators + moderators.</li>
+          </ul>
+        `
+      },
+      {
+        id: "5-2",
+        title: "5-Step Quantitative Data Preparation & Errors",
+        summary: "Data types, central tendency, visualisation, missing values, outliers, and Type I/II errors.",
+        lead: "Before running statistical models in JASP, clean and inspect your dataset so anomalies do not distort your findings.",
+        html: `
+          <h3>The 5 Data Preparation Steps</h3>
+          <ul>
+            <li><strong>1. Identify Data Types:</strong> <em>Categorical</em> = Nominal (unordered labels, e.g., country) & Ordinal (ordered ranks, e.g., satisfaction); <em>Numerical</em> = Discrete (whole counts) & Continuous (measurable decimals, e.g., GPA).</li>
+            <li><strong>2. Summarise Data:</strong> Central tendency (Mean, Median, Mode) and dispersion (Range, Variance, Standard Deviation, IQR).</li>
+            <li><strong>3. Visualise:</strong> Bar and Pie charts for nominal (avoid pie charts for ordinal); Histograms, Boxplots, and Scatterplots for numerical data.</li>
+            <li><strong>4. Missing Values:</strong> If &lt;10–15% missing, delete incomplete rows; if &gt;15%, consider mean/median imputation.</li>
+            <li><strong>5. Outliers:</strong> Detect extreme points outside boxplot whiskers or beyond ±3 SD (Z-scores) and handle carefully.</li>
+          </ul>
+          <h3>Hypothesis Testing & Error Types</h3>
+          <ul>
+            <li><strong>Type I Error (False Positive):</strong> Rejecting H₀ when it is actually true (claiming an effect exists when it does not).</li>
+            <li><strong>Type II Error (False Negative):</strong> Failing to reject H₀ when it is false (missing a real effect).</li>
+          </ul>
+        `
+      },
+      {
+        id: "5-3",
+        title: "Survey Analysis Pipeline in JASP",
+        summary: "CFA factor loadings, Pearson correlation, residual normality, and regression.",
+        lead: "Follow a 5-stage statistical sequence to validate your survey constructs and test predictive relationships.",
+        html: `
+          <ul>
+            <li><strong>Step 1 — Confirmatory Factor Analysis (CFA):</strong> Verifies that survey items load onto their intended construct. Look for factor loadings ≥ 0.60 (strong); 0.40–0.60 (acceptable/review); &lt; 0.40 (consider removal).</li>
+            <li><strong>Step 2 — Correlation Test:</strong> Check Pearson's <em>r</em> and <em>p</em>-value to establish direction and strength of bivariate relationships.</li>
+            <li><strong>Step 3 — Normality of Residuals:</strong> Inspect residual histograms, Q-Q plots, and the <strong>Shapiro-Wilk test</strong> (<em>p</em> &gt; 0.05 supports normality).</li>
+            <li><strong>Step 4 — Linear Regression:</strong> Quantifies how strongly IVs predict the DV using standardised β, <em>t</em>-statistic, and <em>p</em>-value.</li>
+            <li><strong>Step 5 — Interpret:</strong> Report both significant (<em>p</em> &lt; 0.05) and non-significant paths objectively—you are the ethical voice of the data.</li>
+          </ul>
+        `
+      },
+      {
+        id: "5-4",
+        title: "Experimental Designs & ANOVA",
+        summary: "A/B tests, RCTs, quasi-experiments, and One-Way / Two-Way ANOVA.",
+        lead: "Experiments test true cause-and-effect by manipulating an independent variable while holding external factors constant.",
+        html: `
+          <h3>Types & Designs of Business Experiments</h3>
+          <ul>
+            <li><strong>Formats:</strong> <em>A/B Testing</em> (comparing two versions), <em>Randomised Controlled Trials (RCTs)</em> (random assignment to treatment vs. control), and <em>Quasi-Experiments</em> (before/after without full randomisation).</li>
+            <li><strong>Assignment:</strong> <em>Between-subjects</em> (different people in each condition) vs. <em>Within-subjects</em> (same participants across conditions, e.g., pretest/posttest).</li>
+          </ul>
+          <h3>Analysing Group Differences with ANOVA</h3>
+          <ul>
+            <li><strong>Assumptions:</strong> Check independence, normality (use <em>Kruskal-Wallis</em> if violated), and homogeneity of variance (use <em>Welch's ANOVA</em> if violated).</li>
+            <li><strong>One-Way vs. Two-Way ANOVA:</strong> One-Way tests one categorical IV on a continuous DV via the <em>F</em>-statistic (<em>p</em> &lt; 0.05); Two-Way tests <strong>Main Effects</strong> of two IVs plus their <strong>Interaction Effect</strong> (IV₁ × IV₂) and <strong>Simple Effects</strong>.</li>
+            <li><strong>Post Hoc & Effect Size:</strong> Run Tukey/Bonferroni post hoc comparisons to see which pairs differ, and report η² (eta-squared) for variance explained.</li>
+          </ul>
+        `
+      }
+    ]
+  },
+  {
+    id: "stage-6",
+    stepLabel: "Stage 6",
+    title: "Qualitative Data Collection & Analysis",
+    color: "#7B3F2E", /* Warm Umber */
+    subtitle: "Interviews, focus groups, case studies, Gioia coding, and trustworthiness.",
+    nodes: [
+      {
+        id: "6-1",
+        title: "Qualitative Foundations & Trustworthiness",
+        summary: "Seeing through participants' eyes and Lincoln & Guba's 4 trustworthiness criteria.",
+        lead: "Qualitative research explores 'why' and 'how' in natural settings, prioritising thick contextual description over statistical generalisation.",
+        html: `
+          <h3>Core Qualitative Preoccupations</h3>
+          <ul>
+            <li>Seeing the social world through participants' eyes and capturing rich, <em>thick description</em>.</li>
+            <li>Treating social life as a dynamic process using flexible designs and <em>sensitising concepts</em> rather than rigid pre-set variables.</li>
+          </ul>
+          <h3>Trustworthiness (Replacing Quant Reliability/Validity)</h3>
+          <ul>
+            <li><strong>Credibility</strong> (parallels internal validity): Respondent validation / member checking and triangulation.</li>
+            <li><strong>Transferability</strong> (parallels external validity): Thick description so others can judge applicability to new contexts.</li>
+            <li><strong>Dependability</strong> (parallels reliability): Transparent audit trail of transcripts, coding decisions, and sampling.</li>
+            <li><strong>Confirmability</strong> (parallels objectivity): Reflexivity to minimise unchecked researcher bias.</li>
+          </ul>
+        `
+      },
+      {
+        id: "6-2",
+        title: "Conducting Interviews & Focus Groups",
+        summary: "The 7-step interview question arc, rapport best practices, and group dynamics.",
+        lead: "Every interview question must map back to answering your research question without leading or judging the participant.",
+        html: `
+          <h3>7-Step Interview Question Sequence</h3>
+          <ul>
+            <li><strong>1. Warm-up / Orienting:</strong> Build rapport and establish background.</li>
+            <li><strong>2. Grand Tour:</strong> Broad walkthroughs (<em>"Walk me through a typical day..."</em>).</li>
+            <li><strong>3. Core Questions + Probing:</strong> Deep exploration using open-ended prompts and follow-ups (<em>"Can you elaborate?"</em>).</li>
+            <li><strong>4. Contrast Questions:</strong> Compare past vs. present experiences (use as needed).</li>
+            <li><strong>5. Reorienting Questions:</strong> Refocus or connect earlier points (use as needed).</li>
+            <li><strong>6. Doorknob Question:</strong> Final reflection (<em>"Is there anything important I haven't asked?"</em>).</li>
+            <li><strong>7. Debriefing:</strong> Closing reflections and thanks.</li>
+          </ul>
+          <h3>Interview & Focus Group Essentials</h3>
+          <ul>
+            <li><strong>Golden Rules:</strong> Get consent and data release signed, never argue or disagree with informants, avoid leading questions, and share a summary of findings afterward.</li>
+            <li><strong>Focus Groups:</strong> 6–10 participants per session; moderator facilitates interaction and joint meaning-construction across multiple groups until saturation.</li>
+          </ul>
+        `
+      },
+      {
+        id: "6-3",
+        title: "Gioia Method of Thematic Coding",
+        summary: "Moving systematically from raw transcript quotes to 1st-order, 2nd-order, and theory.",
+        lead: "The Gioia method bridges rigorous qualitative coding with inductive theory building across iterative analytical steps.",
+        html: `
+          <h3>The Coding Hierarchy (Transcript → Theory)</h3>
+          <ul>
+            <li><strong>Preparation:</strong> Record, transcribe, and clean the interview text.</li>
+            <li><strong>1st-Order Codes:</strong> Descriptive labels echoing the informant's own words and phrases (e.g., <em>"test functionality"</em>, <em>"teach themselves"</em>).</li>
+            <li><strong>2nd-Order Codes:</strong> Higher-level, researcher-centric labels linking 1st-order codes to academic concepts (e.g., <em>"Uses of AI tool"</em>).</li>
+            <li><strong>Thematic Categories:</strong> Overarching analytical dimensions aggregating 2nd-order codes (e.g., <em>"Use case"</em>, <em>"Tool autonomy"</em>, <em>"User control"</em>).</li>
+            <li><strong>Substantive & Formal Theory:</strong> Saturating categories via theoretical sampling and mapping relationships between themes to explain the phenomenon.</li>
+          </ul>
+        `
+      },
+      {
+        id: "6-4",
+        title: "Case Study Research Strategy",
+        summary: "Single vs. multiple, holistic vs. embedded cases, and the 9-step execution flow.",
+        lead: "A case study investigates a contemporary phenomenon in depth within its real-life context using multiple sources of evidence.",
+        html: `
+          <h3>Case Study Typologies</h3>
+          <ul>
+            <li><strong>Single vs. Multiple Case:</strong> Single cases examine typical, critical, or extreme boundary conditions; multiple cases enable cross-case comparison and replication.</li>
+            <li><strong>Holistic vs. Embedded:</strong> Holistic analyses the organisation as one unit; embedded analyses logical sub-units within the case.</li>
+          </ul>
+          <h3>9 Steps to Conduct a Case Study</h3>
+          <ul>
+            <li>1. Define RQ → 2. Select Case(s) → 3. Define Case Boundaries → 4. Determine Data Collection Methods & Sequence (interviews, observations, archival records, surveys) → 5. Prepare Protocols → 6. Collect Data → 7. Analyse Data (including constant comparison) → 8. Interpret Findings → 9. Validate via Triangulation, Member Checking & Peer Debriefing.</li>
+          </ul>
+        `
+      }
+    ]
+  },
+  {
+    id: "stage-7",
+    stepLabel: "Stage 7",
+    title: "Mixed Methods & Triangulation",
+    color: "#3F5E63", /* Muted Slate Teal */
+    subtitle: "Combining QUAL and QUAN designs, Delphi consensus, and cross-source synthesis.",
+    nodes: [
+      {
+        id: "7-1",
+        title: "Mixed-Methods Priority, Sequence & Designs",
+        summary: "Convergent parallel, exploratory sequential, explanatory sequential, and embedded designs.",
+        lead: "When combining qualitative and quantitative methods, make explicit decisions on priority (equal vs. dominant weight) and sequence.",
+        html: `
+          <h3>Four Core Mixed-Methods Designs</h3>
+          <ul>
+            <li><strong>(a) Convergent Parallel:</strong> Collect QUAN and QUAL concurrently → compare and merge results → unified findings.</li>
+            <li><strong>(b) Exploratory Sequential:</strong> Start with <em>QUAL</em> to explore and build an instrument → follow with <em>quan</em> to test at scale.</li>
+            <li><strong>(c) Explanatory Sequential:</strong> Start with <em>QUAN</em> to identify statistical patterns → follow with <em>qual</em> interviews to explain why they occurred.</li>
+            <li><strong>(d) Embedded Design:</strong> Nest a secondary qual or quan dataset inside a larger primary design.</li>
+          </ul>
+          <h3>Example: The Delphi Study (QUAL → QUAN)</h3>
+          <ul>
+            <li>Identify expert panellists (KRNW) → <strong>Round 1:</strong> Qualitative brainstorming of factors → <strong>Round 2:</strong> Quantitative ranking within panels → <strong>Round 3:</strong> Controlled feedback and re-ranking to build consensus.</li>
+          </ul>
+        `
+      },
+      {
+        id: "7-2",
+        title: "The 4 Types of Triangulation",
+        summary: "Cross-checking findings across methods, data sources, investigators, and theories.",
+        lead: "Triangulation uses multiple reference points to strengthen credibility, reduce single-method bias, and capture complex business realities.",
+        html: `
+          <ul>
+            <li><strong>1. Methodological Triangulation:</strong> Combining different methods (e.g., cross-checking survey scores with interview transcripts and meeting observations).</li>
+            <li><strong>2. Data Triangulation:</strong> Gathering evidence across multiple sources, time periods, settings, or stakeholder tiers (e.g., senior managers vs. junior staff + archival memos).</li>
+            <li><strong>3. Investigator Triangulation:</strong> Using multiple researchers to code and interpret data independently.</li>
+            <li><strong>4. Theoretical Triangulation:</strong> Applying distinct theoretical lenses to interpret the same dataset.</li>
+          </ul>
+          <div class="callout-tip"><strong>Handling Discrepancies:</strong> When quantitative averages look neutral or positive (e.g., 3.7/5 satisfaction) while qualitative interviews reveal isolation, triangulation uncovers nuances that neither method catches alone.</div>
+        `
+      }
+    ]
+  },
+  {
+    id: "stage-8",
+    stepLabel: "Stage 8",
+    title: "Academic Argument, Ethics & Execution",
+    color: "#8F3320", /* Deep Terracotta */
+    subtitle: "Structuring your thesis argument, ethical governance, and coherence.",
+    nodes: [
+      {
+        id: "8-1",
+        title: "Building a 4-Part Academic Argument",
+        summary: "Claim, Proof, Objection, and Conclusion mapped to dissertation chapters.",
+        lead: "Your entire proposal and dissertation form a single, cohesive evidence-based argument—not a disconnected collection of chapters.",
+        html: `
+          <h3>The 4-Part Argument Structure</h3>
+          <table class="detail-table">
+            <tr><th>Element</th><th>Role in Argument</th><th>Dissertation Section</th></tr>
+            <tr><td><strong>1. Claim</strong></td><td>Central prediction or proposition before data collection.</td><td>Literature Review & Conceptual Framework</td></tr>
+            <tr><td><strong>2. Proof</strong></td><td>Data + what you did with it (themes, quotes, regressions, charts).</td><td>Findings</td></tr>
+            <tr><td><strong>3. Objection</strong></td><td>Counterarguments, alternative explanations, or data limitations.</td><td>Discussion</td></tr>
+            <tr><td><strong>4. Conclusion</strong></td><td>Interpreting what the claim means after weighing proof and objections.</td><td>Conclusions</td></tr>
+          </table>
+          <h3>Qualitative vs. Quantitative Argument Logic</h3>
+          <ul>
+            <li><strong>Qualitative (Premise-Based):</strong> Present premise → provide interview/case evidence → address counterargument → offer evidence-backed rebuttal.</li>
+            <li><strong>Quantitative (Hypothesis-Based):</strong> Define theory/rule → state testable hypothesis (H₁) → explain theoretical rationale → show statistical proof.</li>
+          </ul>
+        `
+      },
+      {
+        id: "8-2",
+        title: "Research Ethics, Access & Governance",
+        summary: "Informed consent, Plain Language Statements, data protection, and ethical AI use.",
+        lead: "Ethical integrity protects participants, organisations, and the credibility of your academic work from day one.",
+        html: `
+          <h3>Core Ethical Provisions</h3>
+          <ul>
+            <li><strong>Plain Language Statement & Informed Consent:</strong> Clearly explain study purpose, voluntary participation, right to withdraw, and data handling before collecting any data.</li>
+            <li><strong>Confidentiality & Anonymity:</strong> Store transcripts and datasets securely; anonymise individuals and organisations unless explicit release is granted.</li>
+            <li><strong>Gatekeeper Access:</strong> Negotiate organisational access transparently and share a high-level summary report of findings (never raw confidential data) with host firms.</li>
+            <li><strong>Ethical Use of AI Tools:</strong> Maintain intellectual ownership—AI cannot replace your critical judgement or worldview, and any permitted use must be transparently declared per institutional policy.</li>
+          </ul>
+        `
+      },
+      {
+        id: "8-3",
+        title: "Proposal Coherence & Project Management",
+        summary: "Ensuring end-to-end alignment and planning realistic execution timelines.",
+        lead: "A high-scoring proposal demonstrates an unbroken golden thread linking your topic, literature, philosophy, methods, and timeline.",
+        html: `
+          <h3>The Golden Thread Coherence Check</h3>
+          <ul>
+            <li><strong>Topic & RQ ↔ Literature Gap:</strong> Does your review prove why this exact question needs answering?</li>
+            <li><strong>RQ ↔ Philosophy & Approach:</strong> Does an exploratory "how" question align with Interpretivism/Induction, or a causal "how much" question with Positivism/Deduction?</li>
+            <li><strong>Conceptual Framework ↔ Data Plan:</strong> Does every variable or theme in your framework map directly to specific survey items or interview questions?</li>
+          </ul>
+          <h3>Project Management & Contingencies</h3>
+          <ul>
+            <li>Map out realistic Gantt milestones (e.g., in MS Planner) covering ethics approval, pilot testing, data collection, analysis, and write-up—with built-in contingency plans if sample access or response rates stall.</li>
+          </ul>
+        `
+      }
+    ]
+  }
+];
+
+// Flatten nodes for sequential walkthrough
+const FLAT_STEPS = [];
+RESEARCH_STAGES.forEach((stage, sIdx) => {
+  stage.nodes.forEach((node, nIdx) => {
+    FLAT_STEPS.push({
+      globalIndex: FLAT_STEPS.length,
+      stageIndex: sIdx,
+      nodeIndexInStage: nIdx,
+      stage,
+      node
+    });
+  });
+});
+
+let currentStepIndex = 0;
+let focusMode = true;
+
+const stageRibbon = document.getElementById("stageRibbon");
+const mindmapTrack = document.getElementById("mindmapTrack");
+const detailContent = document.getElementById("detailContent");
+const progressReadout = document.getElementById("progressReadout");
+const btnPrev = document.getElementById("btnPrev");
+const btnNext = document.getElementById("btnNext");
+const btnOverview = document.getElementById("btnOverview");
+const btnReset = document.getElementById("btnReset");
+
+function buildMindMap() {
+  stageRibbon.innerHTML = "";
+  mindmapTrack.innerHTML = "";
+
+  RESEARCH_STAGES.forEach((stage, sIdx) => {
+    // Top stage pill using Meridian .chip class
+    const pill = document.createElement("button");
+    pill.className = "chip";
+    pill.dataset.stageIdx = sIdx;
+    pill.innerHTML = `<span class="stage-dot" style="background:${stage.color}"></span>${stage.stepLabel}: ${stage.title}`;
+    pill.addEventListener("click", () => {
+      const firstStepOfStage = FLAT_STEPS.findIndex(item => item.stageIndex === sIdx);
+      if (firstStepOfStage !== -1) goToStep(firstStepOfStage);
+    });
+    stageRibbon.appendChild(pill);
+
+    // Mind map column block using Meridian card aesthetics
+    const block = document.createElement("section");
+    block.className = "stage-block";
+    block.id = `block-${sIdx}`;
+    block.style.setProperty("--stage-color", stage.color);
+
+    const header = document.createElement("div");
+    header.className = "block-header";
+    header.innerHTML = `
+      <span class="block-step-tag" style="background:${stage.color}">${stage.stepLabel}</span>
+      <h2>${stage.title}</h2>
+      <p>${stage.subtitle}</p>
+    `;
+    header.addEventListener("click", () => {
+      const firstStepOfStage = FLAT_STEPS.findIndex(item => item.stageIndex === sIdx);
+      if (firstStepOfStage !== -1) goToStep(firstStepOfStage);
+    });
+    block.appendChild(header);
+
+    const nodeList = document.createElement("div");
+    nodeList.className = "node-list";
+
+    stage.nodes.forEach((node, nIdx) => {
+      const globalIdx = FLAT_STEPS.findIndex(item => item.stageIndex === sIdx && item.nodeIndexInStage === nIdx);
+      const card = document.createElement("div");
+      card.className = "topic-node";
+      card.id = `node-${globalIdx}`;
+      card.style.setProperty("--stage-color", stage.color);
+      card.innerHTML = `
+        <div class="node-meta">
+          <span>${stage.stepLabel}.${nIdx + 1}</span>
+          <span>Step ${globalIdx + 1}/${FLAT_STEPS.length}</span>
+        </div>
+        <div class="node-title">${node.title}</div>
+        <div class="node-summary">${node.summary}</div>
+      `;
+      card.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goToStep(globalIdx);
+      });
+      nodeList.appendChild(card);
+    });
+
+    block.appendChild(nodeList);
+    mindmapTrack.appendChild(block);
+  });
+}
+
+function goToStep(index) {
+  if (index < 0 || index >= FLAT_STEPS.length) return;
+  currentStepIndex = index;
+  const current = FLAT_STEPS[currentStepIndex];
+
+  // Update stage pills (.chip-active)
+  document.querySelectorAll(".chip").forEach((pill, idx) => {
+    pill.classList.toggle("chip-active", idx === current.stageIndex);
+  });
+
+  // Update blocks
+  document.querySelectorAll(".stage-block").forEach((block, idx) => {
+    const isCurrentBlock = idx === current.stageIndex;
+    block.classList.toggle("active-block", isCurrentBlock);
+    block.classList.toggle("dimmed", focusMode && !isCurrentBlock);
+  });
+
+  // Update nodes
+  document.querySelectorAll(".topic-node").forEach((nodeEl, idx) => {
+    nodeEl.classList.toggle("active-node", idx === currentStepIndex);
+    nodeEl.classList.toggle("visited-node", idx <= currentStepIndex);
+  });
+
+  // Smoothly scroll active block into view
+  const activeBlock = document.getElementById(`block-${current.stageIndex}`);
+  if (activeBlock) {
+    activeBlock.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }
+
+  // Update Detail Reader
+  detailContent.innerHTML = `
+    <div class="detail-breadcrumb" style="color:${current.stage.color}">
+      ${current.stage.stepLabel}: ${current.stage.title} &bull; Topic ${current.nodeIndexInStage + 1} of ${current.stage.nodes.length}
+    </div>
+    <h2 class="detail-title">${current.node.title}</h2>
+    <div class="detail-lead">${current.node.lead}</div>
+    <div class="detail-body">${current.node.html}</div>
+  `;
+  detailContent.scrollTop = 0;
+
+  // Update Footer Controls
+  progressReadout.textContent = `Step ${currentStepIndex + 1} of ${FLAT_STEPS.length}`;
+  btnPrev.disabled = currentStepIndex === 0;
+  btnNext.disabled = currentStepIndex === FLAT_STEPS.length - 1;
+  btnNext.textContent = currentStepIndex === FLAT_STEPS.length - 1 ? "Completed ✓" : "Next Step →";
+}
+
+btnPrev.addEventListener("click", () => goToStep(currentStepIndex - 1));
+btnNext.addEventListener("click", () => goToStep(currentStepIndex + 1));
+btnReset.addEventListener("click", () => goToStep(0));
+
+btnOverview.addEventListener("click", () => {
+  focusMode = !focusMode;
+  btnOverview.textContent = focusMode ? "Show All Blocks Clearly" : "Focus Active Block";
+  goToStep(currentStepIndex);
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") goToStep(currentStepIndex + 1);
+  if (e.key === "ArrowLeft") goToStep(currentStepIndex - 1);
+});
+
+buildMindMap();
+goToStep(0);
+</script>
+</body>
+</html>
